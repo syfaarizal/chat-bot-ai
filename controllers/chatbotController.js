@@ -18,7 +18,7 @@ async function generateText(req, res) {
     if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
       return res.status(400).json({
         success: false,
-        message: 'Field "prompt" wajib diisi dan harus berupa string.',
+        message: 'The "prompt" field is required and must be a string.',
       });
     }
 
@@ -26,7 +26,7 @@ async function generateText(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: 'Berhasil menghasilkan respons teks.',
+      message: 'Text response generated successfully.',
       data: {
         prompt,
         response: result,
@@ -36,7 +36,7 @@ async function generateText(req, res) {
     console.error('[chatbotController] generateText error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Terjadi kesalahan saat memproses permintaan teks.',
+      message: 'An error occurred while processing the text request.',
       error: error.message,
     });
   }
@@ -47,7 +47,7 @@ async function generateFromImage(req, res) {
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'File gambar tidak ditemukan. Gunakan field "image".',
+        message: 'Image file not found. Use the "image" field.',
       });
     }
 
@@ -58,7 +58,7 @@ async function generateFromImage(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: 'Berhasil menganalisis gambar.',
+      message: 'Image analyzed successfully.',
       data: {
         fileName: req.file.originalname,
         response: result,
@@ -69,7 +69,7 @@ async function generateFromImage(req, res) {
     console.error('[chatbotController] generateFromImage error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Terjadi kesalahan saat menganalisis gambar.',
+      message: 'An error occurred while analyzing the image.',
       error: error.message,
     });
   }
@@ -80,7 +80,7 @@ async function generateFromDocument(req, res) {
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'File dokumen tidak ditemukan. Gunakan field "document".',
+        message: 'Document file not found. Use the "document" field.',
       });
     }
 
@@ -91,7 +91,7 @@ async function generateFromDocument(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: 'Berhasil menganalisis dokumen.',
+      message: 'Document analyzed successfully.',
       data: {
         fileName: req.file.originalname,
         response: result,
@@ -102,7 +102,7 @@ async function generateFromDocument(req, res) {
     console.error('[chatbotController] generateFromDocument error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Terjadi kesalahan saat menganalisis dokumen.',
+      message: 'An error occurred while analyzing the document.',
       error: error.message,
     });
   }
@@ -113,7 +113,7 @@ async function generateFromAudio(req, res) {
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: 'File audio tidak ditemukan. Gunakan field "audio".',
+        message: 'Audio file not found. Use the "audio" field.',
       });
     }
 
@@ -124,7 +124,7 @@ async function generateFromAudio(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: 'Berhasil menganalisis audio.',
+      message: 'Audio analyzed successfully.',
       data: {
         fileName: req.file.originalname,
         response: result,
@@ -135,7 +135,7 @@ async function generateFromAudio(req, res) {
     console.error('[chatbotController] generateFromAudio error:', error);
     return res.status(500).json({
       success: false,
-      message: 'Terjadi kesalahan saat menganalisis audio.',
+      message: 'An error occurred while analyzing the audio.',
       error: error.message,
     });
   }

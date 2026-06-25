@@ -20,7 +20,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/', (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'AI Assistant API sedang berjalan.',
+    message: 'AI Assistant API is running.',
     endpoints: [
       'POST /generate-text',
       'POST /generate-from-image',
@@ -35,7 +35,7 @@ app.use('/', chatbotRoutes);
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: `Route ${req.method} ${req.originalUrl} tidak ditemukan.`,
+    message: `Route ${req.method} ${req.originalUrl} not found.`,
   });
 });
 
@@ -43,11 +43,11 @@ app.use((err, req, res, next) => {
   console.error('[index] Unhandled error:', err);
   res.status(500).json({
     success: false,
-    message: 'Terjadi kesalahan internal pada server.',
+    message: 'Internal server error.',
     error: err.message,
   });
 });
 
 app.listen(PORT, () => {
-  console.log(`🚀 AI Assistant API berjalan di http://localhost:${PORT}`);
+  console.log(`🚀 AI Assistant API is running on http://localhost:${PORT}`);
 });

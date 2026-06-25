@@ -9,7 +9,7 @@ const MODEL_NAME = 'gemini-2.5-flash';
 
 if (!GEMINI_API_KEY) {
   console.warn(
-    '[geminiService] GEMINI_API_KEY tidak ditemukan di .env. Pastikan sudah diset sebelum melakukan request ke Gemini.'
+    '[geminiService] GEMINI_API_KEY is not set in .env. Make sure it is configured before sending requests to Gemini.'
   );
 }
 
@@ -23,7 +23,7 @@ function fileToBase64(filePath) {
 function cleanupFile(filePath) {
   fs.unlink(filePath, (err) => {
     if (err) {
-      console.warn(`[geminiService] Gagal menghapus file sementara: ${filePath}`, err.message);
+      console.warn(`[geminiService] Failed to delete temporary file: ${filePath}`, err.message);
     }
   });
 }

@@ -27,7 +27,7 @@ function imageFileFilter(req, file, cb) {
   if (file.mimetype.startsWith('image/')) {
     cb(null, true);
   } else {
-    cb(new Error('Format file tidak didukung. Hanya file gambar yang diperbolehkan.'));
+    cb(new Error('Unsupported file format. Only image files are allowed.'));
   }
 }
 
@@ -43,7 +43,7 @@ function documentFileFilter(req, file, cb) {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Format file tidak didukung. Gunakan PDF, DOC, DOCX, TXT, atau CSV.'));
+    cb(new Error('Unsupported file format. Use PDF, DOC, DOCX, TXT, or CSV.'));
   }
 }
 
@@ -51,7 +51,7 @@ function audioFileFilter(req, file, cb) {
   if (file.mimetype.startsWith('audio/')) {
     cb(null, true);
   } else {
-    cb(new Error('Format file tidak didukung. Hanya file audio yang diperbolehkan.'));
+    cb(new Error('Unsupported file format. Only audio files are allowed.'));
   }
 }
 
@@ -79,12 +79,12 @@ function handleUpload(uploadMiddleware, fieldName) {
       if (err instanceof multer.MulterError) {
         return res.status(400).json({
           success: false,
-          message: `Upload gagal: ${err.message}`,
+          message: `Upload failed: ${err.message}`,
         });
       } else if (err) {
         return res.status(400).json({
           success: false,
-          message: err.message || 'Upload file gagal.',
+          message: err.message || 'File upload failed.',
         });
       }
       next();
