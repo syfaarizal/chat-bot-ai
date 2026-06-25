@@ -1,344 +1,274 @@
 # AI Assistant API
 
-RESTful API AI Assistant berbasis **Node.js + ExpressJS + Gemini 2.5 Flash**.
-API ini berfungsi sebagai asisten pribadi yang dapat:
+A RESTful API for a personal AI assistant, built with Express.js and Gemini 2.5 Flash. It handles general Q&A, concept explanations, summarization, brainstorming, scheduling/to-do generation, and multimodal analysis of images, documents, and audio.
 
-- Menjawab pertanyaan umum
-- Membantu belajar dan menjelaskan konsep
-- Membuat ringkasan
-- Memberikan ide dan brainstorming
-- Membuat jadwal atau to-do list
-- Menganalisis gambar, dokumen, dan audio
+## Features
 
----
+- General question answering and concept explanation
+- Text summarization
+- Idea generation / brainstorming
+- Schedule and to-do list generation
+- Image analysis and description
+- Document reading, summarization, and Q&A (PDF, DOC, DOCX, TXT, CSV)
+- Audio transcription and summarization
 
 ## Tech Stack
 
-- **Node.js** (ES Module)
-- **Express.js** — web framework
-- **@google/genai** — SDK resmi untuk Gemini API
-- **dotenv** — environment variable
-- **multer** — upload file (gambar, dokumen, audio)
+- Node.js (ES Modules)
+- Express.js
+- [`@google/genai`](https://www.npmjs.com/package/@google/genai) — Gemini API SDK
+- Multer — multipart/form-data file uploads
+- dotenv — environment configuration
 
----
-
-## Struktur Folder
+## Project Structure
 
 ```text
 ai-assistant-api/
-│
 ├── controllers/
-│   └── chatbotController.js   # Logic setiap endpoint
+│   └── chatbotController.js   # Request handling, validation, response shaping
 ├── routes/
-│   └── chatbotRoutes.js       # Definisi route + konfigurasi multer
+│   └── chatbotRoutes.js       # Route definitions, multer config, file filters
 ├── services/
-│   └── geminiService.js       # Seluruh komunikasi dengan Gemini API
-├── uploads/                   # Folder sementara hasil upload file
-├── .env                       # Environment variable (API key, port)
+│   └── geminiService.js       # Gemini API integration
+├── uploads/                   # Temporary storage for uploaded files
+├── .env
 ├── .gitignore
-├── package.json
-├── index.js                   # Entry point Express server
-└── README.md
+├── index.js                   # App entry point
+└── package.json
 ```
 
----
+## Getting Started
 
-## Instalasi
+### Prerequisites
 
-### 1. Clone / siapkan folder proyek
+- Node.js ≥ 18
+- A Gemini API key ([Google AI Studio](https://aistudio.google.com/apikey))
+
+### Installation
 
 ```bash
-mkdir ai-assistant-api
+git clone <repository-url>
 cd ai-assistant-api
+npm install
 ```
 
-### 2. Inisialisasi proyek & install dependency
+### Configuration
 
-```bash
-npm init -y
-npm install express dotenv @google/genai multer
-```
-
-### 3. Aktifkan ES Module
-
-Tambahkan baris berikut pada `package.json`:
-
-```json
-{
-  "type": "module"
-}
-```
-
-### 4. Konfigurasi environment variable
-
-Buat file `.env` di root proyek:
+Create a `.env` file in the project root:
 
 ```env
 GEMINI_API_KEY=YOUR_API_KEY
 PORT=3000
 ```
 
-> Dapatkan `GEMINI_API_KEY` dari [Google AI Studio](https://aistudio.google.com/apikey).
+| Variable         | Description                  |
+|------------------|-------------------------------|
+| `GEMINI_API_KEY` | Gemini API key                |
+| `PORT`           | Server port (default: 3000)   |
 
-### 5. Jalankan server
+### Run
 
 ```bash
 node index.js
 ```
 
-Jika berhasil, akan tampil:
-
 ```text
-🚀 AI Assistant API berjalan di http://localhost:3000
+🚀 AI Assistant API is running on http://localhost:3000
 ```
 
----
+## API Reference
 
-## Konfigurasi
+Base URL: `http://localhost:3000`
 
-### `.env`
+| Method | Endpoint                  | Description                                  |
+|--------|----------------------------|-----------------------------------------------|
+| POST   | `/generate-text`           | Text-based prompt → text response             |
+| POST   | `/generate-from-image`     | Image upload → description/analysis           |
+| POST   | `/generate-from-document`  | Document upload → summary/Q&A                 |
+| POST   | `/generate-from-audio`     | Audio upload → transcription/summary          |
 
-| Variabel         | Keterangan                              | Contoh             |
-|------------------|------------------------------------------|---------------------|
-| `GEMINI_API_KEY` | API Key dari Google AI Studio            | `AIzaSy...`          |
-| `PORT`           | Port server Express                      | `3000`               |
-
-### `.gitignore`
-
-```gitignore
-node_modules
-.env
-package-lock.json
-uploads
-```
-
----
-
-## Dokumentasi Endpoint
-
-Base URL (lokal): `http://localhost:3000`
-
-### 1. `POST /generate-text`
-
-Menjawab pertanyaan umum, menjelaskan konsep, membuat ringkasan, brainstorming ide, hingga membuat jadwal/to-do list.
-
-**Headers**
-
-```text
-Content-Type: application/json
-```
-
-**Request Body**
-
-```json
-{
-  "prompt": "Buatkan jadwal belajar React selama 7 hari"
-}
-```
-
-**Response 200 OK**
+All responses follow the shape:
 
 ```json
 {
   "success": true,
-  "message": "Berhasil menghasilkan respons teks.",
-  "data": {
-    "prompt": "Buatkan jadwal belajar React selama 7 hari",
-    "response": "Berikut adalah jadwal belajar React selama 7 hari:\n\nHari 1: ..."
-  }
+  "message": "string",
+  "data": { }
 }
 ```
 
-**Response 400 Bad Request** (prompt kosong)
+Errors follow:
 
 ```json
 {
   "success": false,
-  "message": "Field \"prompt\" wajib diisi dan harus berupa string."
+  "message": "string",
+  "error": "string (optional)"
 }
 ```
 
 ---
 
-### 2. `POST /generate-from-image`
+### `POST /generate-text`
 
-Menganalisis dan mendeskripsikan isi gambar.
+`Content-Type: application/json`
 
-**Headers**
+| Field    | Type   | Required | Description           |
+|----------|--------|----------|------------------------|
+| `prompt` | string | yes      | The user's instruction |
 
-```text
-Content-Type: multipart/form-data
+**Request**
+
+```json
+{
+  "prompt": "Create a 7-day React study schedule"
+}
 ```
 
-**Form Data**
-
-| Field    | Tipe   | Wajib | Keterangan                              |
-|----------|--------|-------|-------------------------------------------|
-| `image`  | File   | Ya    | Gambar (jpg, png, webp, dll.)             |
-| `prompt` | Text   | Tidak | Instruksi tambahan, misal "Cari objek X"  |
-
-**Response 200 OK**
+**Response — 200**
 
 ```json
 {
   "success": true,
-  "message": "Berhasil menganalisis gambar.",
+  "message": "Text response generated successfully.",
   "data": {
-    "fileName": "kucing.jpg",
-    "response": "Gambar ini menampilkan seekor kucing berwarna oranye yang sedang duduk di atas sofa..."
+    "prompt": "Create a 7-day React study schedule",
+    "response": "Day 1: ..."
   }
 }
 ```
 
-**Response 400 Bad Request** (file tidak ada)
+**Response — 400** (missing/invalid prompt)
 
 ```json
 {
   "success": false,
-  "message": "File gambar tidak ditemukan. Gunakan field \"image\"."
+  "message": "The \"prompt\" field is required and must be a string."
 }
 ```
 
 ---
 
-### 3. `POST /generate-from-document`
+### `POST /generate-from-image`
 
-Membaca, merangkum, dan menjawab pertanyaan berdasarkan isi dokumen.
+`Content-Type: multipart/form-data`
 
-**Headers**
+| Field    | Type | Required | Description                              |
+|----------|------|----------|--------------------------------------------|
+| `image`  | file | yes      | Image file (JPEG, PNG, WebP, etc.)         |
+| `prompt` | text | no       | Additional instruction, e.g. "Find object X" |
 
-```text
-Content-Type: multipart/form-data
-```
-
-**Form Data**
-
-| Field      | Tipe   | Wajib | Keterangan                                              |
-|------------|--------|-------|------------------------------------------------------------|
-| `document` | File   | Ya    | PDF, DOC, DOCX, TXT, atau CSV                              |
-| `prompt`   | Text   | Tidak | Pertanyaan spesifik, misal "Apa kesimpulan dokumen ini?"   |
-
-**Response 200 OK**
+**Response — 200**
 
 ```json
 {
   "success": true,
-  "message": "Berhasil menganalisis dokumen.",
+  "message": "Image analyzed successfully.",
   "data": {
-    "fileName": "laporan-keuangan.pdf",
-    "response": "Dokumen ini membahas laporan keuangan kuartal pertama..."
+    "fileName": "cat.jpg",
+    "response": "The image shows an orange cat sitting on a sofa..."
   }
 }
 ```
 
 ---
 
-### 4. `POST /generate-from-audio`
+### `POST /generate-from-document`
 
-Menganalisis, merangkum, dan mentranskripsikan audio.
+`Content-Type: multipart/form-data`
 
-**Headers**
+| Field      | Type | Required | Description                                  |
+|------------|------|----------|------------------------------------------------|
+| `document` | file | yes      | PDF, DOC, DOCX, TXT, or CSV                     |
+| `prompt`   | text | no       | Specific question, e.g. "What's the conclusion?" |
 
-```text
-Content-Type: multipart/form-data
-```
-
-**Form Data**
-
-| Field   | Tipe   | Wajib | Keterangan                          |
-|---------|--------|-------|----------------------------------------|
-| `audio` | File   | Ya    | mp3, wav, m4a, dll.                    |
-| `prompt`| Text   | Tidak | Instruksi tambahan (opsional)          |
-
-**Response 200 OK**
+**Response — 200**
 
 ```json
 {
   "success": true,
-  "message": "Berhasil menganalisis audio.",
+  "message": "Document analyzed successfully.",
   "data": {
-    "fileName": "rekaman-meeting.mp3",
-    "response": "Transkrip:\n\"Selamat pagi semua, hari ini kita akan membahas...\"\n\nRingkasan:\nRapat membahas progres proyek..."
+    "fileName": "financial-report.pdf",
+    "response": "This document covers Q1 financial results..."
   }
 }
 ```
 
 ---
 
-## Format Response Error (Konsisten di Semua Endpoint)
+### `POST /generate-from-audio`
+
+`Content-Type: multipart/form-data`
+
+| Field    | Type | Required | Description                  |
+|----------|------|----------|--------------------------------|
+| `audio`  | file | yes      | mp3, wav, m4a, etc.            |
+| `prompt` | text | no       | Additional instruction         |
+
+**Response — 200**
 
 ```json
 {
-  "success": false,
-  "message": "Pesan error yang menjelaskan masalah",
-  "error": "Detail error (opsional, hanya muncul jika ada exception)"
+  "success": true,
+  "message": "Audio analyzed successfully.",
+  "data": {
+    "fileName": "meeting-recording.mp3",
+    "response": "Transcript: \"Good morning everyone...\"\n\nSummary: The meeting covered..."
+  }
 }
 ```
 
-| Status Code | Arti                                                            |
-|--------------|------------------------------------------------------------------|
-| `200`        | Berhasil                                                          |
-| `400`        | Request tidak valid (prompt kosong, file tidak ada, format salah)|
-| `404`        | Endpoint tidak ditemukan                                          |
-| `500`        | Kesalahan internal server / error dari Gemini API                 |
+## Error Handling
 
----
+| Status | Meaning                                                        |
+|--------|------------------------------------------------------------------|
+| 200    | Success                                                           |
+| 400    | Invalid request (missing prompt, missing file, unsupported format) |
+| 404    | Route not found                                                   |
+| 500    | Internal server error / Gemini API failure                        |
 
-## Panduan Testing dengan Postman
+File upload constraints, enforced via Multer:
 
-### 1. Test `POST /generate-text`
+| Endpoint                  | Field      | Accepted types                         | Max size |
+|----------------------------|------------|------------------------------------------|----------|
+| `/generate-from-image`     | `image`    | any `image/*`                            | 10 MB    |
+| `/generate-from-document`  | `document` | PDF, DOC, DOCX, TXT, CSV                  | 20 MB    |
+| `/generate-from-audio`     | `audio`    | any `audio/*`                            | 25 MB    |
 
-1. Buat request baru → method `POST` → URL: `http://localhost:3000/generate-text`
-2. Tab **Body** → pilih `raw` → format `JSON`
-3. Isi body:
-   ```json
-   {
-     "prompt": "Jelaskan konsep closure di JavaScript dengan bahasa sederhana"
-   }
-   ```
-4. Klik **Send** → respons akan muncul di bagian bawah.
+## Testing
 
-### 2. Test `POST /generate-from-image`
+**cURL**
 
-1. Buat request baru → method `POST` → URL: `http://localhost:3000/generate-from-image`
-2. Tab **Body** → pilih `form-data`
-3. Tambahkan key:
-   - `image` → ubah tipe menjadi **File** → pilih file gambar dari komputer
-   - (opsional) `prompt` → tipe **Text** → isi instruksi tambahan
-4. Klik **Send**.
+```bash
+curl -X POST http://localhost:3000/generate-text \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "Explain closures in JavaScript"}'
 
-### 3. Test `POST /generate-from-document`
+curl -X POST http://localhost:3000/generate-from-image \
+  -F "image=@./sample.jpg"
 
-1. Buat request baru → method `POST` → URL: `http://localhost:3000/generate-from-document`
-2. Tab **Body** → pilih `form-data`
-3. Tambahkan key:
-   - `document` → tipe **File** → pilih file PDF/DOCX/TXT
-   - (opsional) `prompt` → tipe **Text** → misal: "Ringkas dalam 3 poin utama"
-4. Klik **Send**.
+curl -X POST http://localhost:3000/generate-from-document \
+  -F "document=@./report.pdf" \
+  -F "prompt=Summarize this in 3 key points"
 
-### 4. Test `POST /generate-from-audio`
+curl -X POST http://localhost:3000/generate-from-audio \
+  -F "audio=@./recording.mp3"
+```
 
-1. Buat request baru → method `POST` → URL: `http://localhost:3000/generate-from-audio`
-2. Tab **Body** → pilih `form-data`
-3. Tambahkan key:
-   - `audio` → tipe **File** → pilih file audio (mp3/wav)
-   - (opsional) `prompt` → tipe **Text**
-4. Klik **Send**.
+**Postman**
 
-> 💡 Tips: Simpan keempat request di atas dalam satu **Postman Collection** bernama "AI Assistant API" agar mudah diuji ulang.
+1. Set the method/URL per the table above.
+2. For `/generate-text`, use `Body → raw → JSON`.
+3. For file endpoints, use `Body → form-data`, set the relevant field (`image` / `document` / `audio`) to type **File**, and optionally add a `prompt` text field.
 
----
+## Implementation Notes
 
-## Catatan Implementasi
+- Model used: `gemini-2.5-flash`.
+- Uploaded files are sent to Gemini as base64-encoded inline data and deleted from `uploads/` immediately after processing (on success or failure).
+- Default instructions sent to Gemini for image/document/audio analysis (when no `prompt` is provided) are written in Indonesian, matching the target audience for this API. Adjust the defaults in `services/geminiService.js` if a different default language is needed.
+- Validation is layered: required fields are checked in controllers, file type/size constraints are enforced at the Multer level in `routes/chatbotRoutes.js`.
 
-- Setiap fungsi di `geminiService.js` menggunakan `async/await` dan dipanggil di dalam blok `try/catch` pada controller.
-- File yang diunggah disimpan sementara di folder `uploads/` lalu otomatis dihapus (`cleanup`) setelah berhasil diproses oleh Gemini.
-- Validasi dasar diterapkan di level controller (cek field wajib) dan di level route (cek tipe file via `multer` `fileFilter`).
-- Model yang digunakan: **`gemini-2.5-flash`**, cocok untuk respons cepat dan mendukung multimodal (teks, gambar, dokumen, audio).
-- Pastikan `GEMINI_API_KEY` valid sebelum menjalankan server, karena seluruh request ke Gemini akan gagal tanpa API key yang sah.
+## License
 
----
-
-## Lisensi
-
-Proyek ini bebas digunakan dan dimodifikasi untuk keperluan pembelajaran maupun pengembangan lebih lanjut.
+ISC
