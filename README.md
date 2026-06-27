@@ -56,7 +56,7 @@ ai-assistant-api/
 ### Installation
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/syfaarizal/chat-bot-ai
 cd ai-assistant-api
 npm install
 ```
