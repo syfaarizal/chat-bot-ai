@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- Mobile top bar -->
+    <header class="mobile-bar">
+      <button class="icon-btn" id="menuToggle" aria-label="Buka menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <span class="mobile-bar__title">AI Assistant</span>
+      <span class="mobile-bar__spacer"></span>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <span class="sidebar__logo">✦</span>
+        <span class="sidebar__title">AI Assistant</span>
+      </div>
+
+      <nav class="sidebar__nav" id="navMenu">
+        <button class="nav-item is-active" data-view="chat" type="button">
+          <span class="nav-item__icon">💬</span>
+          <span>Chat</span>
+        </button>
+        <button class="nav-item" data-view="image" type="button">
+          <span class="nav-item__icon">🖼</span>
+          <span>Analyze Image</span>
+        </button>
+        <button class="nav-item" data-view="document" type="button">
+          <span class="nav-item__icon">📄</span>
+          <span>Analyze Document</span>
+        </button>
+        <button class="nav-item" data-view="audio" type="button">
+          <span class="nav-item__icon">🎵</span>
+          <span>Analyze Audio</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Memeriksa server…</span>
+      </div>
+    </aside>
+
+    <div class="sidebar__overlay" id="sidebarOverlay"></div>
+
+    <!-- Main content -->
+    <main class="main">
+      <header class="main__header">
+        <h1 id="viewTitle">Chat</h1>
+        <p id="viewSubtitle">Tanya apa saja — AI Assistant siap membantu.</p>
+      </header>
+
+      <section class="panel">
+
+        <!-- CHAT VIEW -->
+        <div class="view is-active" id="view-chat">
+          <div class="result result--empty" id="chatResult" data-empty-text="Belum ada percakapan. Tulis pertanyaan atau instruksi di bawah untuk mulai.">
+            <div class="result__placeholder">
+              <span class="result__placeholder-icon">💬</span>
+              <p>Belum ada percakapan.<br />Tulis pertanyaan atau instruksi di bawah untuk mulai.</p>
+            </div>
+          </div>
+
+          <form class="composer" id="chatForm">
+            <textarea
+              class="composer__textarea"
+              id="chatPrompt"
+              rows="1"
+              placeholder="Tulis pertanyaan, minta ringkasan, atau brainstorming ide…"
+              required
+            ></textarea>
+            <button class="btn btn--primary composer__send" id="chatSubmit" type="submit">
+              <span class="btn__label">Kirim</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- IMAGE VIEW -->
+        <div class="view" id="view-image">
+          <div class="result result--empty" id="imageResult">
+            <div class="result__placeholder">
+              <span class="result__placeholder-icon">🖼</span>
+              <p>Unggah sebuah gambar untuk dianalisis dan dijelaskan oleh AI.</p>
+            </div>
+          </div>
+
+          <form class="composer composer--upload" id="imageForm">
+            <label class="dropzone" id="imageDropzone" for="imageInput">
+              <input type="file" id="imageInput" name="image" accept="image/*" hidden />
+              <span class="dropzone__icon">🖼</span>
+              <span class="dropzone__text" id="imageFileLabel">Klik atau seret gambar ke sini (JPG, PNG, WebP — maks 10MB)</span>
+            </label>
+            <input
+              class="composer__input"
+              type="text"
+              id="imagePrompt"
+              placeholder="Instruksi tambahan (opsional), misal: cari objek tertentu…"
+            />
+            <button class="btn btn--primary" id="imageSubmit" type="submit">
+              <span class="btn__label">Analisis Gambar</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- DOCUMENT VIEW -->
+        <div class="view" id="view-document">
+          <div class="result result--empty" id="documentResult">
+            <div class="result__placeholder">
+              <span class="result__placeholder-icon">📄</span>
+              <p>Unggah dokumen untuk dirangkum atau ditanyakan isinya.</p>
+            </div>
+          </div>
+
+          <form class="composer composer--upload" id="documentForm">
+            <label class="dropzone" id="documentDropzone" for="documentInput">
+              <input type="file" id="documentInput" name="document" accept=".pdf,.doc,.docx,.txt,.csv" hidden />
+              <span class="dropzone__icon">📄</span>
+              <span class="dropzone__text" id="documentFileLabel">Klik atau seret dokumen ke sini (PDF, DOC, DOCX, TXT, CSV — maks 20MB)</span>
+            </label>
+            <input
+              class="composer__input"
+              type="text"
+              id="documentPrompt"
+              placeholder="Pertanyaan tentang dokumen (opsional), misal: apa kesimpulannya?"
+            />
+            <button class="btn btn--primary" id="documentSubmit" type="submit">
+              <span class="btn__label">Analisis Dokumen</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- AUDIO VIEW -->
+        <div class="view" id="view-audio">
+          <div class="result result--empty" id="audioResult">
+            <div class="result__placeholder">
+              <span class="result__placeholder-icon">🎵</span>
+              <p>Unggah audio untuk ditranskrip dan dirangkum oleh AI.</p>
+            </div>
+          </div>
+
+          <form class="composer composer--upload" id="audioForm">
+            <label class="dropzone" id="audioDropzone" for="audioInput">
+              <input type="file" id="audioInput" name="audio" accept="audio/*" hidden />
+              <span class="dropzone__icon">🎵</span>
+              <span class="dropzone__text" id="audioFileLabel">Klik atau seret audio ke sini (MP3, WAV, M4A — maks 25MB)</span>
+            </label>
+            <input
+              class="composer__input"
+              type="text"
+              id="audioPrompt"
+              placeholder="Instruksi tambahan (opsional)…"
+            />
+            <button class="btn btn--primary" id="audioSubmit" type="submit">
+              <span class="btn__label">Analisis Audio</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

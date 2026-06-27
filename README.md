@@ -19,6 +19,7 @@ A RESTful API for a personal AI assistant, built with Express.js and Gemini 2.5 
 - [`@google/genai`](https://www.npmjs.com/package/@google/genai) — Gemini API SDK
 - Multer — multipart/form-data file uploads
 - dotenv — environment configuration
+- Vanilla HTML/CSS/JavaScript frontend (no frameworks)
 
 ## Project Structure
 
@@ -29,7 +30,15 @@ ai-assistant-api/
 ├── routes/
 │   └── chatbotRoutes.js       # Route definitions, multer config, file filters
 ├── services/
-│   └── geminiService.js       # Gemini API integration
+│   └── geminiService.js       # Gemini API integration + system instruction
+├── public/                    # Frontend (served as static files by Express)
+│   ├── index.html
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   ├── api.js             # Fetch calls to the backend
+│   │   └── app.js             # UI logic, view switching, event handling
+│   └── assets/
 ├── uploads/                   # Temporary storage for uploaded files
 ├── .env
 ├── .gitignore
@@ -47,7 +56,7 @@ ai-assistant-api/
 ### Installation
 
 ```bash
-git clone https://github.com/syfaarizal/chat-bot-ai
+git clone <repository-url>
 cd ai-assistant-api
 npm install
 ```
@@ -75,6 +84,8 @@ node index.js
 ```text
 🚀 AI Assistant API is running on http://localhost:3000
 ```
+
+Open `http://localhost:3000` in a browser to use the web UI. The API endpoints below remain available directly (e.g. for Postman/cURL) regardless of the frontend.
 
 ## API Reference
 
@@ -265,9 +276,11 @@ curl -X POST http://localhost:3000/generate-from-audio \
 ## Implementation Notes
 
 - Model used: `gemini-2.5-flash`.
+- A global `SYSTEM_INSTRUCTION` is defined in `services/geminiService.js` and applied to every Gemini request (text, image, document, audio). It keeps the assistant friendly, professional, structured, focused on helping with learning/brainstorming/summaries/code explanations, and instructed not to fabricate answers it isn't sure about.
 - Uploaded files are sent to Gemini as base64-encoded inline data and deleted from `uploads/` immediately after processing (on success or failure).
 - Default instructions sent to Gemini for image/document/audio analysis (when no `prompt` is provided) are written in Indonesian, matching the target audience for this API. Adjust the defaults in `services/geminiService.js` if a different default language is needed.
 - Validation is layered: required fields are checked in controllers, file type/size constraints are enforced at the Multer level in `routes/chatbotRoutes.js`.
+- The frontend in `public/` is served via `express.static()`. The health check that used to live at `GET /` was moved to `GET /api/health` so it doesn't shadow `public/index.html`. No existing `/generate-*` endpoint was changed.
 
 ## License
 
